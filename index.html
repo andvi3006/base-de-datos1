@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MERX / ANDVISHOP - Panel de Control & Base de Datos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #f4f6fa 0%, #eaeef7 100%);
+      --surface: #ffffff;
+      --primary: #7209b7;
+      --celeste: #0e35d1;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border: rgba(114, 9, 183, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+    body { background: var(--bg-gradient); color: var(--text-main); min-height: 100vh; padding: 2rem 1rem; }
+
+    .dash-container { max-width: 1200px; margin: 0 auto; }
+    
+    /* HEADER DEL DASHBOARD */
+    .dash-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; background: var(--surface); padding: 1.5rem 2rem; border-radius: var(--radius); box-shadow: 0 4px 20px rgba(0,0,0,0.02); border: 1px solid var(--border); }
+    .dash-title h1 { font-size: 1.6rem; font-weight: 800; color: var(--primary); }
+    .dash-title p { font-size: 0.85rem; color: var(--text-muted); }
+    .refresh-btn { padding: 0.6rem 1.2rem; background: var(--celeste); color: white; border: none; border-radius: 50px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+
+    /* FILA DE MÉTRICAS AVANZADAS */
+    .metrics-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 2.5rem; }
+    .metric-card { background: var(--surface); padding: 1.5rem; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.01); display: flex; align-items: center; justify-content: space-between; }
+    .metric-info h3 { font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; }
+    .metric-info p { font-size: 1.6rem; font-weight: 700; color: #111827; margin-top: 4px; }
+    .metric-icon { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+    .m-day { background: rgba(14, 53, 209, 0.1); color: var(--celeste); }
+    .m-month { background: rgba(114, 9, 183, 0.1); color: var(--primary); }
+    .m-year { background: rgba(245, 158, 11, 0.1); color: var(--warning); }
+    .m-clients { background: rgba(16, 185, 129, 0.1); color: var(--success); }
+
+    /* PANEL PRINCIPAL DIVISION SPLIT */
+    .dashboard-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+    
+    /* SECCIÓN DE ORDENES POR FECHA */
+    .orders-section-panel h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; }
+    .date-group { margin-bottom: 2rem; }
+    .date-badge-title { display: inline-block; padding: 4px 14px; background: #1e1b4b; color: white; border-radius: 50px; font-size: 0.8rem; font-weight: 600; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+    
+    .order-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.01); transition: transform 0.2s ease; }
+    .order-card:hover { transform: translateX(3px); }
+    .order-top { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px dashed #e5e7eb; padding-bottom: 0.8rem; margin-bottom: 0.8rem; }
+    .order-id { font-weight: 700; color: var(--primary); font-size: 0.95rem; }
+    .order-time { font-size: 0.8rem; color: var(--text-muted); }
+    
+    .customer-details { font-size: 0.88rem; margin-bottom: 0.8rem; display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .customer-details span strong { color: #374151; }
+    
+    .items-list-table { background: #f9fafb; border-radius: 8px; padding: 0.6rem 1rem; margin-bottom: 1rem; font-size: 0.85rem; }
+    .item-row { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid rgba(0,0,0,0.02); }
+    .item-row:last-child { border-none: true; }
+
+    /* CONTROLES ACCIONES DENTRO DE CADA ORDEN */
+    .order-actions-grid { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-top: 1px solid #f3f4f6; padding-top: 0.8rem; }
+    
+    .btn-toggle-pago { padding: 0.5rem 1rem; border-radius: 8px; border: 1px solid #d1d5db; font-size: 0.8rem; font-weight: 600; cursor: pointer; background: #fff; transition: all 0.2s; }
+    .btn-toggle-pago.paid { background: var(--success); color: white; border-color: transparent; }
+    
+    .btn-whatsapp-ready { padding: 0.5rem 1rem; border-radius: 8px; border: none; font-size: 0.8rem; font-weight: 600; cursor: pointer; background: #25d366; color: white; display: inline-flex; align-items: center; gap: 6px; transition: all 0.2s; }
+    .btn-whatsapp-ready.ready { background: #1e1b4b; }
+    
+    /* SISTEMA DE SUBIDA DE COMPROBANTES DE PAGO */
+    .voucher-upload-zone { font-size: 0.8rem; display: flex; align-items: center; gap: 10px; }
+    .file-input-label { padding: 5px 12px; background: rgba(14, 53, 209, 0.05); color: var(--celeste); border: 1px dashed var(--celeste); border-radius: 6px; cursor: pointer; font-weight: 500; }
+    .file-input-real { display: none; }
+    .img-preview-anchor { max-width: 45px; max-height: 45px; border-radius: 4px; object-fit: cover; cursor: pointer; border: 1px solid #d1d5db; }
+
+    /* SIDEBAR DERECHO: CLIENTES FRECUENTES ADICIONAL */
+    .sidebar-panel { display: flex; flex-direction: column; gap: 20px; }
+    .sd-card { background: var(--surface); padding: 1.25rem; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: 0 4px 15px rgba(0,0,0,0.01); }
+    .sd-card h2 { font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; border-bottom: 2px solid #f3f4f6; padding-bottom: 5px; }
+    
+    .frequent-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .freq-item { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; padding: 6px 0; border-bottom: 1px solid #f9fafb; }
+    .freq-name { font-weight: 600; color: #374151; }
+    .freq-count { background: rgba(114, 9, 183, 0.1); color: var(--primary); padding: 2px 8px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; }
+
+    /* MODAL EXCLUSIVO PARA AMPLIAR COMPROBANTES */
+    .img-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 1000; padding: 1rem; }
+    .img-modal.open { display: flex; }
+    .img-modal-content { max-width: 500px; width: 100%; background: #fff; padding: 10px; border-radius: 12px; text-align: center; position: relative; }
+    .img-modal-content img { width: 100%; max-height: 70vh; object-fit: contain; }
+    .img-modal-close { position: absolute; top: -35px; right: 0; color: white; font-size: 2rem; cursor: pointer; }
+
+    .no-orders-msg { text-align: center; padding: 3rem 1rem; color: var(--text-muted); background: white; border-radius: var(--radius); border: 1px dashed #cbd5e1; }
+
+    @media (max-width: 900px) {
+      .dashboard-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dash-container">
+    
+    <div class="dash-header">
+      <div class="dash-title">
+        <h1>Dashboard Administrativo</h1>
+        <p>Base de Datos local y Registro de Control de Ventas MERX</p>
+      </div>
+      <button class="refresh-btn" onclick="loadDashboardData()">
+        <i class="ri-refresh-line"></i> Actualizar Métricas
+      </button>
+    </div>
+
+    <div class="metrics-row">
+      <div class="metric-card">
+        <div class="metric-info">
+          <h3>Recaudación Día</h3>
+          <p id="m-day-val">S/. 0.00</p>
+        </div>
+        <div class="metric-icon m-day"><i class="ri-money-dollar-circle-line"></i></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-info">
+          <h3>Recaudación Mes</h3>
+          <p id="m-month-val">S/. 0.00</p>
+        </div>
+        <div class="metric-icon m-month"><i class="ri-calendar-todo-line"></i></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-info">
+          <h3>Recaudación Año</h3>
+          <p id="m-year-val">S/. 0.00</p>
+        </div>
+        <div class="metric-icon m-year"><i class="ri-bank-line"></i></div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-info">
+          <h3>Clientes Únicos</h3>
+          <p id="m-clients-val">0</p>
+        </div>
+        <div class="metric-icon m-clients"><i class="ri-user-heart-line"></i></div>
+      </div>
+    </div>
+
+    <div class="dashboard-layout">
+      
+      <section class="orders-section-panel">
+        <h2><i class="ri-database-2-line" style="color:var(--primary);"></i> Historial de Órdenes por Fecha</h2>
+        <div id="orders-timeline-container">
+          </div>
+      </section>
+
+      <aside class="sidebar-panel">
+        <div class="sd-card">
+          <h2><i class="ri-vip-crown-2-line" style="color:var(--warning);"></i> Clientes Frecuentes</h2>
+          <ul class="frequent-list" id="frequent-clients-ui">
+            </ul>
+        </div>
+        
+        <div class="sd-card">
+          <h2>Información del Sistema</h2>
+          <p style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">Este panel está conectado al almacenamiento local persistente de su computador. Al procesar pedidos en la tienda, aparecerán aquí de forma automática y ordenada.</p>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <div class="img-modal" id="image-lightbox">
+    <div class="img-modal-content">
+      <span class="img-modal-close" onclick="closeLightbox()">&times;</span>
+      <img id="lightbox-target-img" src="" alt="Voucher de Pago Completo">
+    </div>
+  </div>
+
+  <script>
+    // CARGAR Y CALCULAR DATOS DESDE LA DB LOCAL
+    function loadDashboardData() {
+      const container = document.getElementById("orders-timeline-container");
+      const orders = JSON.parse(localStorage.getItem("merx_orders")) || [];
+      
+      calculateFinanceMetrics(orders);
+      renderFrequentClients(orders);
+
+      if (orders.length === 0) {
+        container.innerHTML = `<div class="no-orders-msg"><i class="ri-folder-open-line" style="font-size:2rem; display:block; margin-bottom:8px;"></i>No existen órdenes registradas en la base de datos local todavía.</div>`;
+        return;
+      }
+
+      // Ordenar las compras de la más reciente a la más antigua
+      orders.sort((a, b) => new Date(b.fechaOrden + "T" + b.horaOrden) - new Date(a.fechaOrden + "T" + a.horaOrden));
+
+      // Agrupar elementos por fecha exacta de orden
+      const grouped = {};
+      orders.forEach(order => {
+        if (!grouped[order.fechaOrden]) {
+          grouped[order.fechaOrden] = [];
+        }
+        grouped[order.fechaOrden].push(order);
+      });
+
+      container.innerHTML = "";
+
+      // Renderizado sistemático por grupos de fechas
+      Object.keys(grouped).forEach(fecha => {
+        const dateGroupBlock = document.createElement("div");
+        dateGroupBlock.className = "date-group";
+        
+        // Formateo estético de la cabecera de fecha
+        const dateParts = fecha.split("-");
+        const formattedDate = `${dateParts[2]}/${dateParts[1]}/${dateParts[0]}`;
+
+        dateGroupBlock.innerHTML = `<span class="date-badge-title"><i class="ri-calendar-event-line"></i> Pedidos del ${formattedDate}</span>`;
+        
+        grouped[fecha].forEach(order => {
+          const card = document.createElement("div");
+          card.className = "order-card";
+          
+          let itemsHtml = "";
+          order.items.forEach(i => {
+            itemsHtml += `<div class="item-row"><span>${i.name} (x${i.qty})</span><strong>S/. ${(i.price * i.qty).toFixed(2)}</strong></div>`;
+          });
+
+          card.innerHTML = `
+            <div class="order-top">
+              <span class="order-id">${order.id}</span>
+              <span class="order-time"><i class="ri-time-line"></i> Compra: ${order.horaOrden}</span>
+            </div>
+            <div class="customer-details">
+              <span><strong>Cliente:</strong> ${order.cliente.nombres} ${order.cliente.apellidos}</span>
+              <span><strong>Teléfono:</strong> ${order.cliente.telefono}</span>
+              <span><strong>Recojo:</strong> ${order.recojo.fecha} (${order.recojo.horario})</span>
+              <span><strong>Correo:</strong> ${order.cliente.correo}</span>
+            </div>
+            <div class="items-list-table">
+              ${itemsHtml}
+              <div class="item-row" style="border-top:1px dashed #ccc; margin-top:5px; font-weight:700;">
+                <span>TOTAL RECAUDADO:</span>
+                <span>S/. ${order.total.toFixed(2)}</span>
+              </div>
+            </div>
+            <div class="order-actions-grid">
+              
+              <button class="btn-toggle-pago ${order.pagoCompletado ? 'paid' : ''}" onclick="togglePaymentStatus('${order.id}')">
+                <i class="${order.pagoCompletado ? 'ri-checkbox-circle-line' : 'ri-checkbox-blank-circle-line'}"></i> 
+                ${order.pagoCompletado ? 'Pagó ✓' : 'Marcar que Pagó'}
+              </button>
+
+              <div class="voucher-upload-zone">
+                ${order.fotoVoucher ? 
+                  `<img src="${order.fotoVoucher}" class="img-preview-anchor" onclick="openLightbox('${order.fotoVoucher}')" title="Ver Comprobante">` : 
+                  `<label class="file-input-label" for="file-${order.id}"><i class="ri-image-add-line"></i> Subir Pago</label>`
+                }
+                <input type="file" id="file-${order.id}" class="file-input-real" accept="image/*" onchange="uploadVoucher('${order.id}', this)">
+              </div>
+
+              <button class="btn-whatsapp-ready ${order.pedidoListo ? 'ready' : ''}" onclick="markAsReadyAndNotify('${order.id}')">
+                <i class="ri-whatsapp-line"></i> ${order.pedidoListo ? 'Pedido Listo (Notificado)' : 'Pedido Listo'}
+              </button>
+
+            </div>
+          `;
+          dateGroupBlock.appendChild(card);
+        });
+        
+        container.appendChild(dateGroupBlock);
+      });
+    }
+
+    // ACCIÓN: CAMBIAR ESTADO DE PAGO
+    function togglePaymentStatus(id) {
+      let orders = JSON.parse(localStorage.getItem("merx_orders")) || [];
+      const order = orders.find(o => o.id === id);
+      if (order) {
+        order.pagoCompletado = !order.pagoCompletado;
+        localStorage.setItem("merx_orders", JSON.stringify(orders));
+        loadDashboardData();
+      }
+    }
+
+    // ACCIÓN: CONVERTIR FOTO Y SUBIR AL DISCO DURO LOCAL
+    function uploadVoucher(id, input) {
+      if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          let orders = JSON.parse(localStorage.getItem("merx_orders")) || [];
+          const order = orders.find(o => o.id === id);
+          if (order) {
+            order.fotoVoucher = e.target.result; // Guarda la imagen en base64 en la base de datos local
+            localStorage.setItem("merx_orders", JSON.stringify(orders));
+            loadDashboardData();
+          }
+        };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+
+    // ACCIÓN: PEDIDO LISTO + ENVÍO AUTOMÁTICO WHATSAPP
+    function markAsReadyAndNotify(id) {
+      let orders = JSON.parse(localStorage.getItem("merx_orders")) || [];
+      const order = orders.find(o => o.id === id);
+      
+      if (order) {
+        order.pedidoListo = true;
+        localStorage.setItem("merx_orders", JSON.stringify(orders));
+        
+        // Estructura del Mensaje Automatizado
+        const nombreCompleto = `${order.cliente.nombres} ${order.cliente.apellidos}`;
+        const textoMsg = `¡Hola ${nombreCompleto}! ✨ Te saludamos de MERX / ANDVISHOP. Te notificamos que tu pedido con código *${order.id}* ya está listo para ser recogido en tienda. Te esperamos dentro del horario seleccionado: ${order.recojo.horario}. ¡Gracias por tu preferencia!`;
+        
+        const urlWhatsApp = `https://api.whatsapp.com/send?phone=51${order.cliente.telefono}&text=${encodeURIComponent(textoMsg)}`;
+        
+        // Abrir pestaña nativa de envío
+        window.open(urlWhatsApp, "_blank");
+        loadDashboardData();
+      }
+    }
+
+    // CÁLCULO DE MÉTRICAS MONETARIAS (DÍA, MES, AÑO)
+    function calculateFinanceMetrics(orders) {
+      const now = new Date();
+      const currentDayStr = now.toISOString().split('T')[0];
+      const currentMonthStr = currentDayStr.substring(0, 7); // YYYY-MM
+      const currentYearStr = currentDayStr.substring(0, 4); // YYYY
+
+      let totalDay = 0, totalMonth = 0, totalYear = 0;
+      const uniqueClientsSet = new Set();
+
+      orders.forEach(o => {
+        const clientKey = `${o.cliente.nombres}_${o.cliente.apellidos}_${o.cliente.telefono}`.toLowerCase();
+        uniqueClientsSet.add(clientKey);
+
+        if (o.fechaOrden === currentDayStr) totalDay += o.total;
+        if (o.fechaOrden.substring(0, 7) === currentMonthStr) totalMonth += o.total;
+        if (o.fechaOrden.substring(0, 4) === currentYearStr) totalYear += o.total;
+      });
+
+      document.getElementById("m-day-val").textContent = `S/. ${totalDay.toFixed(2)}`;
+      document.getElementById("m-month-val").textContent = `S/. ${totalMonth.toFixed(2)}`;
+      document.getElementById("m-year-val").textContent = `S/. ${totalYear.toFixed(2)}`;
+      document.getElementById("m-clients-val").textContent = uniqueClientsSet.size;
+    }
+
+    // CONTABILIZACIÓN Y RANKING DE CLIENTES FRECUENTES
+    function renderFrequentClients(orders) {
+      const freqMap = {};
+      
+      orders.forEach(o => {
+        const fullIdentity = `${o.cliente.nombres} ${o.cliente.apellidos}`;
+        freqMap[fullIdentity] = (freqMap[fullIdentity] || 0) + 1;
+      });
+
+      const sortedClients = Object.keys(freqMap).map(name => ({
+        name: name,
+        count: freqMap[name]
+      })).sort((a, b) => b.count - a.count).slice(0, 5); // Top 5
+
+      const freqContainer = document.getElementById("frequent-clients-ui");
+      freqContainer.innerHTML = "";
+
+      if (sortedClients.length === 0) {
+        freqContainer.innerHTML = `<li class="freq-item" style="color:var(--text-muted); font-size:0.8rem;">Sin registros.</li>`;
+        return;
+      }
+
+      sortedClients.forEach(c => {
+        const li = document.createElement("li");
+        li.className = "freq-item";
+        li.innerHTML = `<span class="freq-name">${c.name}</span><span class="freq-count">${c.count} ${c.count === 1 ? 'pedido' : 'pedidos'}</span>`;
+        freqContainer.appendChild(li);
+      });
+    }
+
+    // CONTROL DEL VISUALIZADOR DE COMPROBANTES (LIGHTBOX)
+    function openLightbox(src) {
+      if(!src) return;
+      document.getElementById("lightbox-target-img").src = src;
+      document.getElementById("image-lightbox").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("image-lightbox").classList.remove("open");
+    }
+
+    // Auto-ejecución inicial
+    document.addEventListener("DOMContentLoaded", loadDashboardData);
+  </script>
+</body>
+</html>
